@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AJ159 APEX // Linux Hardware Utility</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="3" width="12" height="18" rx="6"/>
+            <line x1="12" y1="7" x2="12" y2="11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AJ159 APEX</div>
+          <div class="brand-sub">Linux Control 1.0</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-section-lbl">Device</div>
+        <button class="nav-btn active" data-tab="mouse">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+          <span>Мышь и сенсор</span>
+        </button>
+        <button class="nav-btn" data-tab="buttons">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h2m3 0h2m3 0h1M7 14h10"/></svg>
+          <span>Кнопки и макросы</span>
+        </button>
+
+        <div class="nav-section-lbl">Dock TFT 128×128</div>
+        <button class="nav-btn" data-tab="media">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Медиа-загрузка</span>
+        </button>
+        <button class="nav-btn" data-tab="scripts">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Виджеты и синк</span>
+        </button>
+        <button class="nav-btn" data-tab="mirror">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>3-й монитор</span>
+        </button>
+      </nav>
+
+      <div class="status-card">
+        <div class="status-row">
+          <div class="status-left">
+            <span id="connDot" class="led"></span>
+            <span id="connText">SEARCHING</span>
+          </div>
+          <span class="muted mono" style="font-size:10px">3151:5007</span>
+        </div>
+        <div class="status-grid">
+          <div class="stat-cell">
+            <div class="stat-k">Battery</div>
+            <div id="batVal" class="stat-v">—</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-k">State</div>
+            <div id="sleepVal" class="stat-v">—</div>
+          </div>
+        </div>
+        <button id="btnSyncTime" class="btn btn-secondary btn-sm full">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>Синхронизировать часы</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB 1: MOUSE -->
+      <section id="tab-mouse" class="tab active">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">PAW3950 // USB HIDRAW</div>
+            <h1>Настройки мыши и сенсора</h1>
+          </div>
+          <div class="header-actions">
+            <label class="inline-lbl">Profile
+              <select id="profileSelect" style="width:64px">
+                <option value="0">01</option>
+                <option value="1">02</option>
+                <option value="2">03</option>
+                <option value="3">04</option>
+              </select>
+            </label>
+            <button id="btnRefreshMouse" class="btn btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Прочитать</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>Частота опроса (Polling Rate)</span>
+            </div>
+            <div id="pollRateGroup" class="pill-group"></div>
+
+            <div class="divider"></div>
+
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              <span>Тайминги и сенсор</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-row-head">
+                <label>Debounce (защита: мин. 2 мс)</label>
+                <span class="val-readout"><span id="debounceLbl">7</span> ms</span>
+              </div>
+              <input id="debounceRange" type="range" min="2" max="30" value="7" />
+              <div class="scale-ticks"><span>2</span><span>8</span><span>14</span><span>20</span><span>25</span><span>30</span></div>
+            </div>
+
+            <div class="form-grid-2">
+              <label>Высота отрыва (LOD)
+                <select id="lodSelect">
+                  <option value="0">1.0 mm (Низкая)</option>
+                  <option value="1">1.5 mm (Стандарт)</option>
+                  <option value="2">2.0 mm (Высокая)</option>
+                </select>
+              </label>
+              <label>Автосон (сек, 0 = выкл)
+                <input id="sleepInput" type="number" min="0" max="3600" value="180" />
+              </label>
+            </div>
+
+            <div class="toggles mt">
+              <label class="hw-toggle">
+                <span class="hw-toggle-label">Ripple Control (сглаживание)</span>
+                <span class="hw-toggle-ctrl">
+                  <input id="chkRipple" type="checkbox" />
+                  <span class="hw-state"></span>
+                  <span class="hw-switch"></span>
+                </span>
+              </label>
+              <label class="hw-toggle">
+                <span class="hw-toggle-label">Angle Snapping (привязка углов)</span>
+                <span class="hw-toggle-ctrl">
+                  <input id="chkAngle" type="checkbox" />
+                  <span class="hw-state"></span>
+                  <span class="hw-switch"></span>
+                </span>
+              </label>
+              <label class="hw-toggle">
+                <span class="hw-toggle-label">Power Save (энергосбережение)</span>
+                <span class="hw-toggle-ctrl">
+                  <input id="chkPowerSave" type="checkbox" />
+                  <span class="hw-state"></span>
+                  <span class="hw-switch"></span>
+                </span>
+              </label>
+            </div>
+
+            <button id="btnSaveOpt0" class="btn btn-primary mt full">Применить настройки сенсора</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3"/></svg>
+                <span>Ступени DPI (50 – 30 000)</span>
+              </div>
+              <button id="btnAddStage" class="btn btn-secondary btn-sm">+ Ступень</button>
+            </div>
+            <div id="dpiList" class="dpi-list"></div>
+            <button id="btnSaveDpi" class="btn btn-primary mt full">Сохранить DPI в мышь</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BUTTONS & MACROS -->
+      <section id="tab-buttons" class="tab">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">KEY MATRIX // UINPUT</div>
+            <h1>Кнопки, автокликер и макросы</h1>
+            <p class="muted mt-sm" style="margin-top:4px">Защита от блокировки ЛКМ включена. Наведи на любой значок сброса и нажми любую кнопку мыши.</p>
+          </div>
+          <div class="header-actions">
+            <button id="btnResetAllButtons" class="btn btn-danger" title="Реагирует на любую кнопку мыши при наведении">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Сбросить все кнопки</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="3" width="12" height="18" rx="6"/><line x1="12" y1="7" x2="12" y2="11"/></svg>
+              <span>Схема и физические кнопки</span>
+            </div>
+
+            <div class="mouse-stage">
+              <svg class="mouse-svg" viewBox="0 0 320 175" xmlns="http://www.w3.org/2000/svg" aria-label="AJ159 APEX schematic">
+                <!-- Top view -->
+                <g transform="translate(18, 8)">
+                  <rect x="2" y="2" width="106" height="154" rx="52" fill="#101216" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+                  <!-- LMB slot 0 -->
+                  <path class="mouse-zone" data-slot="0" d="M54 6 C26 6 8 24 6 58 L6 74 L52 74 L52 6 Z"/>
+                  <!-- RMB slot 1 -->
+                  <path class="mouse-zone" data-slot="1" d="M56 6 C84 6 102 24 104 58 L104 74 L58 74 L58 6 Z"/>
+                  <!-- Wheel up 14 -->
+                  <rect class="mouse-zone" data-slot="14" x="49" y="18" width="12" height="16" rx="4"/>
+                  <!-- Middle 2 -->
+                  <rect class="mouse-zone" data-slot="2" x="49" y="36" width="12" height="14" rx="3"/>
+                  <!-- Wheel down 15 -->
+                  <rect class="mouse-zone" data-slot="15" x="49" y="52" width="12" height="15" rx="4"/>
+                  <!-- DPI slot 5 -->
+                  <rect class="mouse-zone" data-slot="5" x="48" y="79" width="14" height="10" rx="3"/>
+                  <!-- Subtle palm contour -->
+                  <path d="M20 120 Q55 144 90 120" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  <text class="mouse-meta-lbl" x="55" y="143" text-anchor="middle">TOP</text>
+                </g>
+
+                <!-- Side view -->
+                <g transform="translate(150, 26)">
+                  <path d="M10 100 C18 42 62 24 114 28 C142 30 156 54 156 100 L156 108 L10 108 Z" fill="#101216" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+                  <!-- Forward slot 3 -->
+                  <rect class="mouse-zone" data-slot="3" x="88" y="49" width="32" height="13" rx="3"/>
+                  <!-- Back slot 4 -->
+                  <rect class="mouse-zone" data-slot="4" x="50" y="50" width="34" height="13" rx="3"/>
+                  <line x1="16" y1="100" x2="150" y2="100" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                  <text class="mouse-meta-lbl" x="83" y="128" text-anchor="middle">LEFT PROFILE</text>
+                </g>
+              </svg>
+            </div>
+
+            <div id="buttonsList" class="buttons-list"></div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>Автокликер (uinput)</span>
+              </div>
+
+              <label>Триггер-кнопка
+                <select id="fireSlot">
+                  <option value="3">Вперёд (Side 2)</option>
+                  <option value="4">Назад (Side 1)</option>
+                  <option value="5">Кнопка DPI</option>
+                  <option value="2">СКМ (Middle)</option>
+                  <option value="1">ПКМ (Right)</option>
+                  <option value="0">ЛКМ (Left)</option>
+                </select>
+              </label>
+
+              <div class="pill-group mt-sm" id="firePresets">
+                <button type="button" class="pill" data-fire-cps="10">10</button>
+                <button type="button" class="pill" data-fire-cps="25">25</button>
+                <button type="button" class="pill" data-fire-cps="50">50</button>
+                <button type="button" class="pill active" data-fire-cps="100">100</button>
+                <button type="button" class="pill" data-fire-cps="250">250</button>
+                <button type="button" class="pill" data-fire-cps="500">500</button>
+              </div>
+
+              <div class="form-row mt-sm">
+                <div class="form-row-head">
+                  <label>Скорость кликов</label>
+                  <span class="val-readout"><span id="fireCpsLbl">100 КПС</span></span>
+                </div>
+                <input id="fireCps" type="range" min="1" max="500" value="100" />
+                <div class="scale-ticks"><span>1</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span></div>
+              </div>
+
+              <details class="details-box mt-sm">
+                <summary>Дополнительно</summary>
+                <div class="form-grid-2 mt-sm">
+                  <label>Режим
+                    <select id="fireMode">
+                      <option value="2">Пока зажата</option>
+                      <option value="1">Вкл / Выкл (Toggle)</option>
+                    </select>
+                  </label>
+                  <label>Целевая кнопка
+                    <select id="fireTarget">
+                      <option value="240">ЛКМ (Left)</option>
+                      <option value="241">ПКМ (Right)</option>
+                      <option value="242">СКМ (Middle)</option>
+                    </select>
+                  </label>
+                </div>
+              </details>
+
+              <div class="btn-row mt-sm">
+                <button id="btnAssignFire" class="btn btn-accent full">Включить автокликер</button>
+                <button id="btnStopFire" class="btn btn-danger">Стоп</button>
+              </div>
+              <div id="fireStatus" class="status-line mt-sm">Статус: выключен</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>Макросы в память мыши</span>
+              </div>
+              <div class="form-grid-2">
+                <label>Слот макроса
+                  <select id="macroIndex">
+                    <option value="0">Slot 01</option>
+                    <option value="1">Slot 02</option>
+                    <option value="2">Slot 03</option>
+                    <option value="3">Slot 04</option>
+                  </select>
+                </label>
+                <label>Повторов
+                  <input id="macroRepeat" type="number" min="1" max="255" value="1" />
+                </label>
+              </div>
+              <label class="mt-sm">Команды (<code>KEY down/up ms</code>)</label>
+              <textarea id="macroText" rows="5" class="code-area">E down 30
+E up 40
+R down 30
+R up 10</textarea>
+              <button id="btnUploadMacro" class="btn btn-primary mt-sm full">Записать макрос</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOCK MEDIA -->
+      <section id="tab-media" class="tab">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">SPI FLASH // 128×128 RGB565</div>
+            <h1>Док-станция: фото, GIF и видео</h1>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div id="dropZone" class="dropzone">
+              <input id="mediaFile" type="file" accept="image/*,video/*,.gif,.webp,.mp4,.webm,.mkv,.mov" />
+              <div class="drop-title">Перетащи файл сюда или нажми для выбора</div>
+              <div class="muted mono">PNG · JPG · WEBP · GIF · MP4 · WEBM · MKV</div>
+              <div id="fileInfo" class="file-info"></div>
+            </div>
+
+            <div class="form-grid-2 mt">
+              <label>Масштабирование
+                <select id="fitMode">
+                  <option value="cover">Cover (заполнить)</option>
+                  <option value="contain">Contain (вписать)</option>
+                  <option value="stretch">Stretch (растянуть)</option>
+                </select>
+              </label>
+              <label>Слой (фото 0–4)
+                <select id="dockLayer">
+                  <option value="0">Layer 0</option>
+                  <option value="1">Layer 1</option>
+                  <option value="2">Layer 2</option>
+                  <option value="3">Layer 3</option>
+                  <option value="4">Layer 4</option>
+                </select>
+              </label>
+              <label>Поворот
+                <select id="rotSelect">
+                  <option value="0">0°</option>
+                  <option value="90">90°</option>
+                  <option value="180">180°</option>
+                  <option value="270">270°</option>
+                </select>
+              </label>
+              <label>Задержка GIF (мс, 0 = авто)
+                <input id="gifDelay" type="number" min="0" max="255" value="0" />
+              </label>
+            </div>
+
+            <div class="form-grid-2 mt-sm">
+              <div class="form-row" style="margin-bottom:0">
+                <div class="form-row-head">
+                  <label>Яркость</label>
+                  <span id="briLbl" class="val-readout">1.0</span>
+                </div>
+                <input id="briRange" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+              </div>
+              <div class="form-row" style="margin-bottom:0">
+                <div class="form-row-head">
+                  <label>Контраст</label>
+                  <span id="conLbl" class="val-readout">1.0</span>
+                </div>
+                <input id="conRange" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="card-title">Обрезка видео (ffmpeg)</div>
+            <div class="form-grid-3">
+              <label>Старт (сек)
+                <input id="vidStart" type="number" min="0" step="0.5" value="0" />
+              </label>
+              <label>Длина (сек)
+                <input id="vidDur" type="number" min="0.5" max="30" step="0.5" value="6" />
+              </label>
+              <label>FPS
+                <input id="vidFps" type="number" min="1" max="30" value="12" />
+              </label>
+            </div>
+
+            <div class="btn-row mt">
+              <button id="btnUploadMedia" class="btn btn-accent full">Загрузить на док-станцию</button>
+              <button id="btnCancelUpload" class="btn btn-danger hidden">Отмена</button>
+            </div>
+
+            <div id="uploadProgWrap" class="prog-wrap hidden">
+              <div class="prog-bar"><div id="uploadProgFill" class="prog-fill"></div></div>
+              <div id="uploadProgText" class="muted mono small mt-sm">0%</div>
+            </div>
+          </div>
+
+          <div class="card center-col">
+            <div class="card-title">Предпросмотр дисплея</div>
+            <div class="dock-bezel">
+              <img id="mediaPreview" src="/api/dock/live/preview.png" alt="dock preview" />
+            </div>
+            <div class="dock-spec">TFT 128 × 128 PX · RGB565 BE</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: WIDGETS, SCRIPTS & ANTIGRAVITY SYNC -->
+      <section id="tab-scripts" class="tab">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">HOOKS // TELEMETRY</div>
+            <h1>Виджеты, скрипты и Antigravity</h1>
+          </div>
+          <button id="btnStopLive" class="btn btn-danger">Остановить поток</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4"/></svg>
+              <span>Синхронизация с Antigravity</span>
+            </div>
+
+            <label class="hw-toggle">
+              <span class="hw-toggle-label">Показывать статус агента на доке</span>
+              <span class="hw-toggle-ctrl">
+                <input id="chkAgySync" type="checkbox" checked />
+                <span class="hw-state"></span>
+                <span class="hw-switch"></span>
+              </span>
+            </label>
+
+            <div class="btn-row wrap mt-sm">
+              <button class="btn btn-secondary btn-sm" data-agy-test="done">Готово</button>
+              <button class="btn btn-secondary btn-sm" data-agy-test="action">Жду тебя</button>
+              <button class="btn btn-secondary btn-sm" data-agy-test="error">Ошибка</button>
+              <button class="btn btn-secondary btn-sm" data-agy-test="limit">Лимиты</button>
+              <button id="btnAgyRestore" class="btn btn-secondary btn-sm">Вернуть мою</button>
+            </div>
+
+            <div class="form-row mt-sm">
+              <label>Авто-возврат моей картинки
+                <select id="agyAutoRestore">
+                  <option value="15">Через 15 сек</option>
+                  <option value="30" selected>Через 30 сек</option>
+                  <option value="60">Через 60 сек</option>
+                  <option value="0">Только по ответу / кнопке</option>
+                </select>
+              </label>
+            </div>
+            <div id="agyStats" class="status-line">Последнее: —</div>
+
+            <div class="divider"></div>
+
+            <div class="card-title">Встроенные виджеты</div>
+            <div class="btn-row wrap">
+              <button class="btn btn-secondary" data-widget="sysmon">CPU / RAM / Temp</button>
+              <button class="btn btn-secondary" data-widget="clock_media">Часы + Трек</button>
+            </div>
+
+            <div class="form-grid-2 mt">
+              <label>Заголовок баннера
+                <input id="bannerTitle" type="text" placeholder="AJ159" value="AJ159" />
+              </label>
+              <label>Текст баннера
+                <input id="bannerText" type="text" value="Linux Control" />
+              </label>
+            </div>
+            <button id="btnStartBanner" class="btn btn-secondary mt-sm full">Отправить баннер</button>
+
+            <div class="divider"></div>
+
+            <div class="card-title">Пользовательский скрипт (bash / python)</div>
+            <div class="form-grid-2">
+              <label>Режим вывода
+                <select id="scriptMode">
+                  <option value="text">Текст / JSON из stdout</option>
+                  <option value="image">PNG ($AJAZZ_OUT_IMG)</option>
+                </select>
+              </label>
+              <label>Интервал (сек)
+                <input id="scriptInterval" type="number" min="1" max="3600" value="5" />
+              </label>
+            </div>
+            <div class="btn-row mt-sm wrap">
+              <button class="btn btn-secondary btn-sm" data-preset="date">Uptime</button>
+              <button class="btn btn-secondary btn-sm" data-preset="json">JSON Bars</button>
+              <button class="btn btn-secondary btn-sm" data-preset="pyimg">Python PNG</button>
+            </div>
+            <textarea id="scriptCmd" rows="4" class="code-area mt-sm">python3 -c "import json,psutil,datetime; print(json.dumps({'title': datetime.datetime.now().strftime('%H:%M:%S'), 'bars':[{'label':'CPU','value':psutil.cpu_percent(0.1),'color':'#FF5500'},{'label':'RAM','value':psutil.virtual_memory().percent,'color':'#10B981'}]}))"</textarea>
+            <button id="btnStartScript" class="btn btn-primary mt-sm full">Запустить скрипт</button>
+          </div>
+
+          <div class="card center-col">
+            <div class="card-title">Текущий кадр</div>
+            <div class="dock-bezel">
+              <img id="livePreview" src="/api/dock/live/preview.png" alt="live preview" />
+            </div>
+            <div id="liveStats" class="status-line mt">Режим: остановлен</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SCREEN MIRROR -->
+      <section id="tab-mirror" class="tab">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">WAYLAND CAPTURE // SPECTACLE / GRIM</div>
+            <h1>3-й монитор (зеркало экрана)</h1>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="warn-box">
+              Экран дока принимает кадры по HID Feature Reports (586 пакетов на кадр, ~0.5–1.5 FPS). Режим подходит для индикаторов, чата или обложки — не для постоянного видео.
+            </div>
+
+            <div class="form-grid-2 mt">
+              <label>Масштаб
+                <select id="mirrorFit">
+                  <option value="contain">Contain (целиком)</option>
+                  <option value="cover">Cover (обрезать)</option>
+                  <option value="stretch">Stretch</option>
+                </select>
+              </label>
+              <label>Пауза (сек)
+                <input id="mirrorInterval" type="number" min="0" max="10" step="0.1" value="0.3" />
+              </label>
+            </div>
+
+            <div class="card-title mt">Область экрана (0 = весь экран)</div>
+            <div class="form-grid-4">
+              <label>X <input id="regX" type="number" min="0" value="0" /></label>
+              <label>Y <input id="regY" type="number" min="0" value="0" /></label>
+              <label>W <input id="regW" type="number" min="0" value="0" /></label>
+              <label>H <input id="regH" type="number" min="0" value="0" /></label>
+            </div>
+
+            <div class="btn-row mt">
+              <button id="btnStartMirror" class="btn btn-accent full">Запустить 3-й монитор</button>
+              <button id="btnStopMirror" class="btn btn-danger">Стоп</button>
+            </div>
+          </div>
+
+          <div class="card center-col">
+            <div class="card-title">Поток на док</div>
+            <div class="dock-bezel">
+              <img id="mirrorPreview" src="/api/dock/live/preview.png" alt="mirror preview" />
+            </div>
+            <div id="mirrorStats" class="status-line mt">FPS: — · Кадров: 0</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

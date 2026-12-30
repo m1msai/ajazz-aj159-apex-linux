@@ -1,0 +1,7 @@
+# AJAZZ AJ159 APEX 2.4G 8K Receiver & Wired modes (hidraw without sudo)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5007", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5008", MODE="0666", TAG+="uaccess"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="4026", MODE="0666", TAG+="uaccess"
+
+# Virtual input device for the zero-root Linux uinput autoclicker
+KERNEL=="uinput", MODE="0660", TAG+="uaccess"

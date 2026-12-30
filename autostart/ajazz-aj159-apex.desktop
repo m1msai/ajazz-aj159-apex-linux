@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AJAZZ AJ159 APEX Driver
+Comment=AJAZZ AJ159 APEX Linux Driver, Battery Tray & Dock Auto Clock Sync
+Exec=/home/m1msai/.gemini/antigravity/scratch/ajazz-aj159-apex-linux/run-tray.sh
+Icon=input-mouse
+Terminal=false
+Categories=Utility;HardwareSettings;
+X-KDE-autostart-after=panel

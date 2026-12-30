@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Tests & caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+*.lock
+.DS_Store
+Thumbs.db
+
+# Local runtime state / configs
+*.local.json
+local-config.json
+user_dock.bin
+user_dock.json
+user_dock_preview.png
+autoclicker.json
+
+# IDE
+.vscode/
+.idea/
